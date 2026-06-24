@@ -1,0 +1,747 @@
+# Служебные и локальные файлы — не публикуются
+.claude/
+.thumbnail
+uploads/
+
+# Исходники редактора (проприетарный рантайм) — не часть мобильного сайта
+support.js
+image-slot.js
+*.dc.html
+
+# Дубликат страницы. Каноничный файл для публикации — index.html
+Тут Берут — мобильная версия.html
+
+# Системное
+Thumbs.db
+.DS_Store
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<title>Тут Берут — суши и роллы · Стерлитамак</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#d8392b; --accent:#ff5446; --brand-soft:rgba(216,57,43,.16);
+    --bg:#0b0b0c; --surface:#151517; --panel:#0e0e10; --border:#2a2b30;
+    --text:#f4f1ea; --text-soft:#d8d3ca; --muted:#a8a299; --muted-2:#7d7a72;
+    --r-card:22px; --r-btn:40px; --r-lg:30px;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; font-family:'Manrope',system-ui,sans-serif; color:var(--text);
+    background:
+      radial-gradient(700px 360px at 50% -140px, rgba(216,57,43,.14), transparent 72%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased; color-scheme:dark;
+    min-height:100vh;
+  }
+  ::selection{ background:var(--brand); color:#fff; }
+  a{ color:inherit; }
+  img{ max-width:100%; }
+  input,textarea{ font-family:inherit; }
+  button{ font-family:inherit; }
+  h1,h2,h3,p{ margin:0; }
+  .wrap{ width:100%; max-width:520px; margin:0 auto; padding:0 18px; }
+
+  /* hide scrollbars on horizontal tracks */
+  .hscroll{ -ms-overflow-style:none; scrollbar-width:none; }
+  .hscroll::-webkit-scrollbar{ display:none; }
+
+  /* ---- top info strip ---- */
+  .infostrip{
+    background:#121214; border-bottom:1px solid var(--border);
+    color:var(--muted); font-size:12.5px;
+  }
+  .infostrip .wrap{ padding:8px 18px; display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; text-align:center; }
+  .infostrip b{ color:var(--text); }
+
+  /* ---- sticky nav ---- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,11,12,.82); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav .row{ display:flex; align-items:center; justify-content:space-between; padding:12px 18px; max-width:520px; margin:0 auto; gap:10px; }
+  .brand{ display:flex; align-items:baseline; gap:7px; background:none; border:none; padding:0; cursor:pointer; }
+  .brand .name{ font-weight:800; font-size:21px; letter-spacing:-.5px; color:var(--text); }
+  .brand .dot{ width:7px; height:7px; border-radius:50%; background:var(--brand); display:inline-block; }
+  .nav-actions{ display:flex; align-items:center; gap:9px; }
+  .cart-btn{
+    display:inline-flex; align-items:center; gap:7px; background:var(--brand); color:#fff;
+    border:none; cursor:pointer; font-weight:700; font-size:13px; padding:10px 13px;
+    border-radius:var(--r-btn); transition:filter .18s ease, transform .12s ease;
+  }
+  .cart-btn:active{ transform:scale(.96); }
+  .cart-count{ background:rgba(255,255,255,.22); padding:1px 8px; border-radius:20px; font-size:12px; }
+  .cart-total{ font-weight:600; opacity:.92; }
+  .burger{
+    display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:none;
+    background:var(--surface); border:1px solid var(--border); border-radius:13px; cursor:pointer; color:var(--text);
+  }
+  .mobile-menu{ display:none; flex-direction:column; max-width:520px; margin:0 auto; padding:2px 18px 14px; }
+  .mobile-menu.open{ display:flex; animation:drop .22s ease both; }
+  .mobile-menu button{
+    text-align:left; background:none; border:none; border-bottom:1px solid var(--border); cursor:pointer;
+    font-size:16px; font-weight:600; color:var(--text); padding:14px 2px;
+  }
+  .mobile-menu button:last-child{ border-bottom:none; }
+
+  main{ padding-bottom:8px; }
+  section{ scroll-margin-top:76px; }
+
+  /* ---- hero ---- */
+  .hero{
+    margin-top:22px;
+    background:#121215;
+    border:1px solid var(--border); border-radius:var(--r-lg);
+    padding:30px 22px; position:relative; overflow:hidden;
+    min-height:540px;
+  }
+  .hero-bg{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; z-index:0; pointer-events:none;
+  }
+  .hero-scrim{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(10,10,11,.46) 0%, rgba(10,10,11,.66) 55%, rgba(10,10,11,.9) 100%),
+      linear-gradient(100deg, rgba(10,10,11,.62) 0%, rgba(10,10,11,.12) 72%);
+  }
+  .hero-content{ position:relative; z-index:2; text-shadow:0 1px 16px rgba(0,0,0,.6); }
+  .hl{ color:#fff; font-weight:700; }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12); padding:7px 13px; border-radius:40px;
+    font-size:12.5px; font-weight:600; color:var(--text);
+  }
+  .pulse{ width:7px; height:7px; border-radius:50%; background:#46d27a; box-shadow:0 0 8px rgba(70,210,122,.7); }
+  .hero h1{ margin-top:18px; font-size:clamp(34px,10vw,46px); line-height:1.02; font-weight:800; letter-spacing:-1.4px; }
+  .hero h1 .em{ color:var(--accent); }
+  .hero p{ margin-top:16px; color:#e9e5dd; font-size:15.5px; line-height:1.6; }
+  .hero-cta{ display:flex; flex-direction:column; gap:11px; margin-top:24px; }
+  .btn-primary{
+    background:var(--brand); color:#fff; border:none; cursor:pointer; font-weight:700; font-size:16px;
+    padding:15px 24px; border-radius:var(--r-btn); text-decoration:none; text-align:center;
+    box-shadow:0 10px 28px rgba(216,57,43,.32); transition:transform .12s ease, filter .18s ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  }
+  .btn-primary:active{ transform:scale(.97); }
+  .btn-ghost{
+    background:rgba(255,255,255,.06); color:#fff; border:1px solid rgba(255,255,255,.18); cursor:pointer;
+    font-weight:600; font-size:16px; padding:15px 24px; border-radius:var(--r-btn); text-decoration:none;
+    text-align:center; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    transition:transform .12s ease, background .18s ease;
+  }
+  .btn-ghost:active{ transform:scale(.97); }
+  .hero-stats{ display:flex; gap:12px; margin-top:28px; flex-wrap:nowrap; }
+  .hero-stats > div{ flex:1 1 0; min-width:0; }
+  .hero-stats .num{ font-size:clamp(18px,5.4vw,23px); font-weight:800; display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  .hero-stats .lbl{ font-size:clamp(11px,3vw,12.5px); color:#cfcbc2; margin-top:2px; line-height:1.25; }
+
+  .hero-photo{ margin-top:14px; }
+  .ph{
+    border-radius:var(--r-lg); border:1px solid var(--border); overflow:hidden;
+    background:
+      radial-gradient(120% 120% at 20% 0%, rgba(216,57,43,.20), transparent 55%),
+      linear-gradient(160deg,#202024,#141417);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    color:var(--muted); text-align:center; padding:24px; min-height:220px;
+  }
+  .ph .emoji{ font-size:46px; filter:saturate(1.1); }
+  .ph .cap{ font-size:13px; max-width:240px; line-height:1.4; }
+
+  /* ---- section heads ---- */
+  .sec{ margin-top:54px; }
+  .sec-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .sec-head h2{ font-size:30px; font-weight:800; letter-spacing:-.7px; }
+  .sec-sub{ color:var(--muted); font-size:14px; }
+  .sec-lead{ margin-top:14px; color:var(--muted); font-size:15.5px; line-height:1.6; }
+
+  /* ---- светлые секции (на белом фоне) ---- */
+  .light{
+    --surface:#f4f5f7; --border:#e6e8ee; --text:#16181d;
+    --text-soft:#3c4047; --muted:#6b6f78; --brand-soft:rgba(216,57,43,.12);
+    background:#ffffff; color:#16181d; border-radius:var(--r-lg);
+    padding:26px 18px; box-shadow:0 18px 50px rgba(0,0,0,.28);
+  }
+  .light h2{ color:#16181d; }
+  .light .rev .av{ background:linear-gradient(150deg,#eef0f4,#e1e4ea); border-color:#e6e8ee; }
+  .light .rev-nav button:active{ transform:scale(.92); }
+
+  /* ---- chips ---- */
+  .chips{ margin-top:20px; display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; }
+  .chip{
+    flex:none; cursor:pointer; font-weight:600; font-size:13.5px; padding:9px 16px; border-radius:var(--r-btn);
+    white-space:nowrap; transition:all .15s ease;
+    background:var(--surface); color:var(--muted); border:1px solid var(--border);
+  }
+  .chip.active{ background:var(--brand); color:#fff; border-color:var(--brand); }
+
+  /* ---- menu grid ---- */
+  .menu-grid{ margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .card .img{
+    position:relative; aspect-ratio:4/3;
+    background:
+      radial-gradient(110% 110% at 30% 0%, rgba(216,57,43,.18), transparent 60%),
+      linear-gradient(160deg,#202024,#15161a);
+    display:flex; align-items:center; justify-content:center; color:var(--muted-2);
+  }
+  .card .img .img-ph{ display:flex; flex-direction:column; align-items:center; gap:6px; opacity:.85; }
+  .card .img .img-ph span{ font-size:11px; font-weight:600; letter-spacing:.2px; }
+  .card .tag{
+    position:absolute; top:9px; left:9px; background:rgba(0,0,0,.66); backdrop-filter:blur(4px);
+    color:#fff; font-size:10.5px; font-weight:600; padding:4px 9px; border-radius:30px;
+  }
+  .card .body{ padding:13px 13px 14px; display:flex; flex-direction:column; flex:1; }
+  .card .nm{ font-size:14.5px; font-weight:700; color:var(--text); line-height:1.25; }
+  .card .ds{ margin-top:5px; color:var(--muted); font-size:12px; line-height:1.4; flex:1; }
+  .card .foot{ margin-top:12px; display:flex; flex-direction:column; gap:9px; }
+  .card .price{ font-size:18px; font-weight:800; color:var(--accent); white-space:nowrap; }
+  .add{
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; background:var(--brand); color:#fff;
+    border:none; cursor:pointer; font-weight:700; font-size:13px; padding:10px 11px; border-radius:var(--r-btn);
+    transition:transform .12s ease, filter .18s ease; width:100%;
+  }
+  .add:active{ transform:scale(.93); }
+
+  /* ---- why ---- */
+  .why-grid{ margin-top:22px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .why{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); padding:18px;
+  }
+  .why .ic{
+    width:46px; height:46px; border-radius:13px; background:var(--brand-soft);
+    display:flex; align-items:center; justify-content:center; color:var(--accent);
+  }
+  .why .t{ margin-top:14px; font-size:15.5px; font-weight:700; color:var(--text); line-height:1.25; }
+  .why .d{ margin-top:7px; color:var(--muted); font-size:13px; line-height:1.5; }
+
+  /* ---- delivery / contacts panels ---- */
+  .panel{
+    background:linear-gradient(165deg,#1c1d21,#141417); border:1px solid var(--border);
+    border-radius:var(--r-lg); padding:28px 22px;
+  }
+  .panel.flat{ background:var(--surface); }
+  .panel h2{ font-size:27px; font-weight:800; letter-spacing:-.5px; }
+  .feat{ margin-top:22px; display:flex; flex-direction:column; gap:16px; }
+  .feat .item{ display:flex; gap:13px; align-items:flex-start; }
+  .feat .item .ic{ flex:none; color:var(--accent); display:inline-flex; }
+  .feat .item b{ font-size:15px; }
+  .feat .item .sub{ color:var(--muted); font-size:13.5px; margin-top:3px; line-height:1.45; }
+
+  .contact-block{ margin-top:22px; display:flex; flex-direction:column; gap:18px; }
+  .contact-block .k{ font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.5px; font-weight:600; }
+  .contact-block .v{ margin-top:5px; font-size:15.5px; line-height:1.45; color:var(--text); }
+  .contact-block a.phone{ font-size:19px; font-weight:800; color:var(--text); text-decoration:none; display:inline-block; margin-top:5px; }
+  .two-btn{ display:flex; gap:10px; margin-top:4px; }
+  .two-btn a{ flex:1; text-align:center; text-decoration:none; font-weight:700; padding:13px; border-radius:var(--r-btn); }
+  .two-btn .wa{ background:var(--brand); color:#fff; }
+  .two-btn .vk{ background:transparent; border:1px solid var(--border); color:var(--text); }
+
+  /* ---- reviews ---- */
+  .rev-track{ margin-top:22px; display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
+  .rev{
+    flex:none; width:86%; max-width:340px; scroll-snap-align:start;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); padding:22px;
+  }
+  .stars{ display:flex; gap:3px; color:var(--accent); }
+  .rev p{ margin-top:13px; color:var(--text-soft); font-size:14.5px; line-height:1.6; }
+  .rev .who{ display:flex; align-items:center; gap:11px; margin-top:18px; }
+  .rev .av{
+    width:42px; height:42px; flex:none; border-radius:50%;
+    background:linear-gradient(150deg,#2a2b30,#15161a); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--accent); font-size:16px;
+  }
+  .rev .nm{ font-size:14.5px; font-weight:700; color:var(--text); }
+  .rev .tg{ font-size:12.5px; color:var(--muted); }
+  .rev-nav{ display:flex; gap:10px; }
+  .rev-nav button{
+    display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--border); cursor:pointer; background:var(--surface); color:var(--text);
+    transition:transform .12s ease;
+  }
+  .rev-nav button:active{ transform:scale(.92); }
+
+  /* ---- footer ---- */
+  footer{ margin-top:56px; background:var(--panel); border-top:1px solid var(--border); color:var(--muted); }
+  footer .wrap{ padding:36px 18px; display:flex; flex-direction:column; gap:26px; }
+  footer .name{ font-weight:800; font-size:23px; color:var(--text); letter-spacing:-.5px; }
+  footer .desc{ margin-top:12px; font-size:13px; line-height:1.55; color:var(--muted); }
+  footer .col-t{ font-weight:700; color:var(--text); margin-bottom:12px; font-size:14.5px; }
+  footer ul{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:14px; }
+  footer ul button{ background:none; border:none; cursor:pointer; color:var(--muted); font-size:14px; padding:0; text-align:left; }
+  footer .ci{ display:flex; flex-direction:column; gap:9px; font-size:14px; line-height:1.4; }
+  footer .ci a.phone{ color:var(--text); font-weight:700; text-decoration:none; }
+  .copy{ border-top:1px solid var(--border); }
+  .copy .wrap{ padding:16px 18px; font-size:12px; color:var(--muted-2); }
+
+  /* ---- toast ---- */
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+    background:var(--text); color:#101012; font-weight:700; font-size:13.5px; padding:11px 18px;
+    border-radius:40px; box-shadow:0 12px 30px rgba(0,0,0,.5); opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; z-index:80; max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:10px; }
+
+  @keyframes drop{ from{ opacity:0; transform:translateY(-8px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: no-preference){
+    @keyframes rise{ from{ opacity:0; transform:translateY(20px);} to{ opacity:1; transform:translateY(0);} }
+    .load{ opacity:0; animation:rise .7s cubic-bezier(.22,.61,.36,1) both; }
+    .load.d1{ animation-delay:.05s; } .load.d2{ animation-delay:.13s; }
+    .load.d3{ animation-delay:.21s; } .load.d4{ animation-delay:.30s; } .load.d5{ animation-delay:.40s; }
+  }
+
+  /* slightly roomier on small tablets / desktop preview */
+  @media (min-width:640px){
+    .wrap, .nav .row, .mobile-menu, footer .wrap{ max-width:560px; }
+    .hero{ padding:40px 34px; }
+    .hero-cta{ flex-direction:row; }
+    .hero-cta .btn-primary, .hero-cta .btn-ghost{ flex:1; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- INFO STRIP -->
+  <div class="infostrip">
+    <div class="wrap">
+      <span>Ежедневно <b>11:00 – 0:00</b></span>
+      <span style="opacity:.4;">·</span>
+      <span>Стерлитамак, Артёма 151</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="row">
+      <button class="brand" data-target="top" aria-label="Наверх">
+        <span class="name">Тут&nbsp;Берут</span><span class="dot"></span>
+      </button>
+      <div class="nav-actions">
+        <button class="cart-btn" data-target="menu" aria-label="Корзина">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 7H6"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+          <span class="cart-total" id="cartTotal"></span>
+        </button>
+        <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
+          <svg id="burgerIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <button data-target="menu">Меню</button>
+      <button data-target="why">О нас</button>
+      <button data-target="delivery">Доставка</button>
+      <button data-target="reviews">Отзывы</button>
+      <button data-target="contacts">Контакты</button>
+    </div>
+  </div>
+
+  <main id="top">
+    <div class="wrap">
+
+      <!-- HERO -->
+      <section class="hero">
+        <video class="hero-bg" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true">
+          <source src="hero.mp4" type="video/mp4">
+        </video>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="pill load d1"><span class="pulse"></span> Сейчас готовим · доставка по Стерлитамаку</div>
+          <h1 class="load d2">Тут берут —<br>и <span class="em">возвращаются</span></h1>
+          <p class="load d3">Свежие роллы, сеты и горячие роллы каждый день с 11:00 до полуночи. Готовим из охлаждённой рыбы, везём тёплым и собранным. <b class="hl">Вся продукция халяль.</b></p>
+          <div class="hero-cta load d4">
+            <button class="btn-primary" data-target="menu">Смотреть меню</button>
+            <a class="btn-ghost" href="https://wa.me/79177525253" target="_blank" rel="noopener">Заказать в WhatsApp</a>
+          </div>
+          <div class="hero-stats load d5">
+            <div>
+              <div class="num">38 мин</div><div class="lbl">среднее время</div>
+            </div>
+            <div>
+              <div class="num">5.0
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:var(--accent)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </div><div class="lbl">рейтинг гостей</div>
+            </div>
+            <div>
+              <div class="num">от 0 ₽</div><div class="lbl">доставка по городу</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU -->
+      <section id="menu" class="sec">
+        <div class="sec-head">
+          <h2>Меню</h2>
+          <div class="sec-sub">от 700 ₽ на заказ</div>
+        </div>
+        <div class="chips hscroll" id="chips"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </section>
+
+      <!-- WHY -->
+      <section id="why" class="sec light">
+        <h2 style="font-size:30px;font-weight:800;letter-spacing:-.7px;">Почему «Тут Берут»</h2>
+        <p class="sec-lead">Маленькая кухня в центре Стерлитамака, где каждый ролл собирают руками под заказ. Без заморозки, без «вчерашнего», без сюрпризов.</p>
+        <div class="why-grid">
+          <div class="why">
+            <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-5 10-5 10 5 10 5-4 5-10 5S2 12 2 12Z"/><path d="M18 9c1.5 1 1.5 5 0 6"/><circle cx="9" cy="11" r="1" fill="currentColor" stroke="none"/></svg></div>
+            <div class="t">Только охлаждённая рыба</div>
+            <div class="d">Закупаем у проверенных поставщиков. Никакой заморозки и «вчерашнего».</div>
+          </div>
+          <div class="why">
+            <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><path d="M6 17h12"/></svg></div>
+            <div class="t">Собираем под заказ</div>
+            <div class="d">Каждый ролл крутят руками, когда вы оформили заказ — не заранее.</div>
+          </div>
+          <div class="why">
+            <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+            <div class="t">Работаем до полуночи</div>
+            <div class="d">Ежедневно с 11:00 до 0:00 — успеете и на обед, и на поздний ужин.</div>
+          </div>
+          <div class="why">
+            <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 2.5l2.4 1.8 3 .1 1 2.8 2.4 1.7-.9 2.9.9 2.9-2.4 1.7-1 2.8-3 .1L12 21.5l-2.4-1.8-3-.1-1-2.8L3.2 15l.9-2.9L3.2 9.2l2.4-1.7 1-2.8 3-.1L12 2.5Z"/></svg></div>
+            <div class="t">Вся продукция халяль</div>
+            <div class="d">Все компоненты роллов и суши — халяль: рыба, соусы и начинки от поставщиков с халяль-сертификатом.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DELIVERY -->
+      <section id="delivery" class="sec">
+        <div class="panel">
+          <h2>Доставка и оплата</h2>
+          <div class="feat">
+            <div class="item">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h2"/><path d="M14 9h4l3 3v5h-3"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/></svg></span>
+              <div><b>Бесплатно от 1500 ₽</b><div class="sub">По Стерлитамаку. До 1500 ₽ — 150 ₽ за доставку.</div></div>
+            </div>
+            <div class="item">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div><b>Среднее время — 38 минут</b><div class="sub">В часы пик предупредим о задержке заранее.</div></div>
+            </div>
+            <div class="item">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+              <div><b>Оплата как удобно</b><div class="sub">Картой онлайн, курьеру картой или наличными.</div></div>
+            </div>
+          </div>
+          <a class="btn-primary" style="margin-top:24px;width:100%;" href="https://wa.me/79177525253" target="_blank" rel="noopener">Оформить заказ →</a>
+        </div>
+      </section>
+
+      <!-- REVIEWS -->
+      <section id="reviews" class="sec light">
+        <div class="sec-head">
+          <h2>Отзывы гостей</h2>
+          <div class="rev-nav">
+            <button id="revPrev" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button id="revNext" aria-label="Вперёд"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="rev-track hscroll" id="revTrack"></div>
+      </section>
+
+      <!-- CONTACTS -->
+      <section id="contacts" class="sec">
+        <div class="panel flat">
+          <h2>Контакты</h2>
+          <div class="contact-block">
+            <div>
+              <div class="k">Адрес</div>
+              <div class="v">Стерлитамак, Артёма 151<br>вход через «Суши Панда», здание Basconi</div>
+            </div>
+            <div>
+              <div class="k">Режим работы</div>
+              <div class="v">Ежедневно с 11:00 до 0:00</div>
+            </div>
+            <div>
+              <div class="k">Телефон</div>
+              <a class="phone" href="tel:+79177525253">+7 (917) 752-52-53</a>
+            </div>
+            <div class="two-btn">
+              <a class="wa" href="https://wa.me/79177525253" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="vk" href="https://vk.com/club140005876" target="_blank" rel="noopener">ВКонтакте</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-photo" style="margin-top:14px;">
+          <div class="ph" style="min-height:180px;">
+            <div class="emoji">📍</div>
+            <div class="cap">Артёма 151 · вход через «Суши Панда» (Basconi)</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div>
+        <div style="display:flex;align-items:baseline;gap:7px;">
+          <span class="name">Тут&nbsp;Берут</span><span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--brand);display:inline-block;"></span>
+        </div>
+        <p class="desc">Суши и роллы ручной работы в Стерлитамаке. Готовим из охлаждённой рыбы каждый день.</p>
+      </div>
+      <div>
+        <div class="col-t">Меню</div>
+        <ul>
+          <li><button data-target="menu">Сеты и роллы</button></li>
+          <li><button data-target="delivery">Доставка и оплата</button></li>
+          <li><button data-target="reviews">Отзывы</button></li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-t">Контакты</div>
+        <div class="ci">
+          <a class="phone" href="tel:+79177525253">+7 (917) 752-52-53</a>
+          <div>Стерлитамак, Артёма 151</div>
+          <div>Ежедневно 11:00 – 0:00</div>
+          <div style="display:flex;gap:14px;margin-top:4px;">
+            <a href="https://wa.me/79177525253" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:none;">WhatsApp</a>
+            <a href="https://vk.com/club140005876" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:none;">VK</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="copy"><div class="wrap">© 2026 Тут Берут · tyt-beryt.ru</div></div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- данные ----------
+  var MENU = [
+    { id:'set1', cat:'Сеты',  emoji:'🍱', name:'Сет «Тут Берут»',  price:1290, desc:'32 кусочка фирменного ассорти' },
+    { id:'set2', cat:'Сеты',  emoji:'🍣', name:'Сет Филадельфия',   price:1490, desc:'Четыре вида с лососем' },
+    { id:'set3', cat:'Сеты',  emoji:'🔥', name:'Сет Запечённый',    price:1390, desc:'Горячее ассорти под сыром' },
+    { id:'r1',   cat:'Роллы', emoji:'🍣', name:'Филадельфия классик', price:390, desc:'Лосось, сливочный сыр, огурец' },
+    { id:'r2',   cat:'Роллы', emoji:'🥑', name:'Калифорния',        price:350, desc:'Краб, авокадо, икра тобико' },
+    { id:'r3',   cat:'Роллы', emoji:'🐉', name:'Дракон',            price:420, desc:'Угорь, унаги-соус, огурец' },
+    { id:'r4',   cat:'Роллы', emoji:'🌶️', name:'Спайси лосось',     price:360, desc:'Острый лосось, кунжут' },
+    { id:'h1',   cat:'Горячие роллы', emoji:'🍤', name:'Темпура с лососем', price:380, desc:'В хрустящей панировке' },
+    { id:'h2',   cat:'Горячие роллы', emoji:'🧀', name:'Запечённый сырный', price:360, desc:'Под румяной сырной шапкой' },
+    { id:'h3',   cat:'Горячие роллы', emoji:'🦀', name:'Горячий краб',      price:390, desc:'Краб, спайси-соус, темпура' },
+    { id:'d1',   cat:'Допы', emoji:'🍶', name:'Соевый соус', price:30, desc:'Классический, 30 мл' },
+    { id:'d2',   cat:'Допы', emoji:'🫚', name:'Имбирь',      price:40, desc:'Маринованный, 30 г' },
+    { id:'s1',   cat:'Закуски и салаты', emoji:'🍤', name:'Эби темпура', price:320, desc:'Креветки в темпуре, 6 шт' },
+    { id:'s2',   cat:'Закуски и салаты', emoji:'🥗', name:'Салат Чука',  price:280, desc:'Водоросли, ореховый соус' },
+    { id:'s3',   cat:'Закуски и салаты', emoji:'🍜', name:'Мисо суп',    price:190, desc:'Тофу, водоросли, зелёный лук' }
+  ];
+  var CATS = ['Все','Сеты','Роллы','Горячие роллы','Допы','Закуски и салаты'];
+  var REVIEWS = [
+    { i:'А', name:'Алия',   tag:'заказывает раз в неделю', text:'Беру тут постоянно — стабильно свежо и вкусно. Дракон и спайси лосось вне конкуренции, доставка всегда вовремя.' },
+    { i:'Р', name:'Руслан', tag:'гость из центра',         text:'Удобно, что работают до полуночи. Заказывал в 23:30 — привезли тёплым и аккуратно собранным. Рекомендую.' },
+    { i:'М', name:'Марина', tag:'семейный заказ',          text:'Сет «Тут Берут» отлично заходит на компанию. Рыба не пахнет «фастфудом», рис правильный. Теперь только здесь.' }
+  ];
+
+  // ---------- состояние ----------
+  var cat = 'Все', cartCount = 0, cartTotal = 0;
+
+  // ---------- помощники ----------
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var star = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+
+  // ---------- рендер чипсов ----------
+  function renderChips(){
+    el('chips').innerHTML = CATS.map(function(c){
+      return '<button class="chip'+(c===cat?' active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
+    }).join('');
+  }
+
+  // ---------- рендер меню ----------
+  function renderMenu(){
+    var list = cat==='Все' ? MENU : MENU.filter(function(m){ return m.cat===cat; });
+    el('menuGrid').innerHTML = list.map(function(m){
+      return ''+
+      '<div class="card">'+
+        '<div class="img">'+
+          '<span class="img-ph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Добавить фото</span></span>'+
+          '<span class="tag">'+esc(m.cat)+'</span>'+
+        '</div>'+
+        '<div class="body">'+
+          '<div class="nm">'+esc(m.name)+'</div>'+
+          '<div class="ds">'+esc(m.desc)+'</div>'+
+          '<div class="foot">'+
+            '<div class="price">'+m.price+' ₽</div>'+
+            '<button class="add" data-price="'+m.price+'" data-name="'+esc(m.name)+'" aria-label="Добавить '+esc(m.name)+'">'+
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> В корзину'+
+            '</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  // ---------- рендер отзывов ----------
+  function renderReviews(){
+    el('revTrack').innerHTML = REVIEWS.map(function(r){
+      return ''+
+      '<div class="rev">'+
+        '<div class="stars" aria-label="Оценка 5 из 5">'+star+star+star+star+star+'</div>'+
+        '<p>'+esc(r.text)+'</p>'+
+        '<div class="who"><div class="av">'+esc(r.i)+'</div>'+
+          '<div><div class="nm">'+esc(r.name)+'</div><div class="tg">'+esc(r.tag)+'</div></div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  // ---------- корзина ----------
+  var toastTimer;
+  function toast(msg){
+    var t = el('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+  function updateCart(){
+    el('cartCount').textContent = cartCount;
+    el('cartTotal').textContent = cartCount>0 ? (cartTotal+' ₽') : '';
+  }
+
+  // ---------- навигация / скролл ----------
+  function scrollToId(id){
+    var node = document.getElementById(id);
+    if(!node) return;
+    var y = node.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top:y, behavior:'smooth' });
+  }
+
+  // ---------- мобильное меню ----------
+  function setMenu(open){
+    var m = el('mobileMenu'), b = el('burger');
+    m.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    el('burgerIcon').innerHTML = open
+      ? '<path d="M6 6l12 12M18 6L6 18"/>'
+      : '<path d="M4 7h16M4 12h16M4 17h16"/>';
+  }
+
+  // ---------- делегирование кликов ----------
+  document.addEventListener('click', function(e){
+    var nav = e.target.closest('[data-target]');
+    if(nav){ scrollToId(nav.getAttribute('data-target')); setMenu(false); return; }
+
+    var chip = e.target.closest('[data-cat]');
+    if(chip){ cat = chip.getAttribute('data-cat'); renderChips(); renderMenu(); return; }
+
+    var add = e.target.closest('.add');
+    if(add){
+      cartCount++; cartTotal += parseInt(add.getAttribute('data-price'),10)||0;
+      updateCart(); toast(add.getAttribute('data-name')+' — в корзине');
+      return;
+    }
+  });
+
+  el('burger').addEventListener('click', function(){
+    setMenu(!el('mobileMenu').classList.contains('open'));
+  });
+
+  // ---------- карусель отзывов ----------
+  function scrollRev(dir){
+    var track = el('revTrack');
+    var card = track.querySelector('.rev');
+    var w = card ? card.offsetWidth + 14 : 300;
+    track.scrollBy({ left: dir*w, behavior:'smooth' });
+  }
+  el('revPrev').addEventListener('click', function(){ scrollRev(-1); });
+  el('revNext').addEventListener('click', function(){ scrollRev(1); });
+
+  // ---------- инициализация ----------
+  renderChips(); renderMenu(); renderReviews(); updateCart();
+
+  // ---------- надёжный автоплей фонового видео ----------
+  (function(){
+    var v = document.querySelector('.hero-bg');
+    if(!v) return;
+    v.muted = true; // обязательно для автоплея на iOS/Android
+    var tryPlay = function(){ var p = v.play(); if(p && p.catch){ p.catch(function(){}); } };
+    tryPlay();
+    v.addEventListener('canplay', tryPlay);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) tryPlay(); });
+    // если браузер всё же придержал автоплей — запустим при первом действии пользователя
+    ['touchstart','click','scroll','keydown'].forEach(function(ev){
+      window.addEventListener(ev, tryPlay, { once:true, passive:true });
+    });
+  })();
+})();
+</script>
+</body>
+</html>
+
+# Тут Берут — суши и роллы (мобильный лендинг)
+
+Одностраничный мобильный сайт доставки суши и роллов «Тут Берут» (Стерлитамак).
+Самостоятельный HTML — без сборки и зависимостей. Шрифт Manrope подгружается с
+Google Fonts, фоновое видео в hero — локальный файл `hero.mp4`.
+
+## Состав
+
+| Файл         | Назначение                                   |
+|--------------|----------------------------------------------|
+| `index.html` | Вся страница: разметка, стили и скрипты внутри |
+| `hero.mp4`   | Фоновое видео в hero (без звука, зациклено)   |
+| `.nojekyll`  | Отключает обработку Jekyll на GitHub Pages     |
+
+## Локальный просмотр
+
+Достаточно открыть `index.html` в браузере. Либо поднять простой сервер:
+
+```bash
+python -m http.server 8123
+# затем открыть http://localhost:8123/
+```
+
+## Публикация на GitHub Pages
+
+1. Создай репозиторий на GitHub (например `tut-berut`).
+2. Залей файлы из этой папки:
+
+   ```bash
+   git init
+   git add .
+   git commit -m "Мобильный лендинг «Тут Берут»"
+   git branch -M main
+   git remote add origin https://github.com/<ИМЯ>/<РЕПО>.git
+   git push -u origin main
+   ```
+
+3. В репозитории: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
+   ветка `main`, папка `/ (root)`. Сохрани.
+4. Через минуту сайт будет доступен по адресу
+   `https://<ИМЯ>.github.io/<РЕПО>/`.
+
+## Про воспроизведение видео
+
+Видео в hero запускается автоматически. Чтобы автоплей работал во всех браузерах
+(особенно на iOS/Android), у элемента стоят атрибуты `muted`, `autoplay`, `loop`,
+`playsinline`, а скрипт дополнительно вызывает `play()` после загрузки и при первом
+действии пользователя — на случай, если браузер придержит автозапуск.
+
+> Важно: видео **обязательно без звука** — иначе мобильные браузеры блокируют
+> автоплей. Это by design.
+
+GitHub Pages отдаёт `hero.mp4` по HTTPS с того же домена, поэтому видео грузится без
+ограничений. Путь к файлу относительный (`hero.mp4`), так что сайт одинаково работает
+и в корне домена, и в подпапке `github.io/<репо>/`.
